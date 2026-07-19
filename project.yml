@@ -1,0 +1,67 @@
+name: CoreVitals
+# Machine-local settings (signing team, etc.) live in project.local.yml, which is
+# gitignored. Create it alongside this file:
+#
+#   targets:
+#     CoreVitals:
+#       settings:
+#         base:
+#           DEVELOPMENT_TEAM: YOUR_TEAM_ID
+include:
+  - path: project.local.yml
+    optional: true
+options:
+  bundleIdPrefix: io.github.swiftraccoon
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  CoreVitalsKit:
+    path: .
+targets:
+  CoreVitals:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: CoreVitalsKit
+        product: CoreVitalsKit
+    settings:
+      base:
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/CoreVitals.entitlements
+        # No explicit PRODUCT_BUNDLE_IDENTIFIER here: bundleIdPrefix supplies the
+        # default, and the main file would otherwise override the machine-local
+        # project.local.yml (XcodeGen gives the including file precedence).
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: NO
+        # Signing lives in yml, not in the Xcode UI: the .xcodeproj is gitignored and
+        # regenerated, so anything set in Signing & Capabilities is silently lost on the
+        # next `xcodegen generate`. Without CODE_SIGN_STYLE the generated project reads
+        # as manually-signed-with-no-profile in the Xcode GUI, which blocks device
+        # builds before compiling anything (headless xcodebuild defaults differently,
+        # which is why CLI builds pass while the GUI refuses).
+        # DEVELOPMENT_TEAM is intentionally NOT set here — it is machine-local and
+        # belongs in the gitignored project.local.yml (see header comment).
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "Apple Development"
+  CoreVitalsAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AppTests]
+    settings:
+      base:
+        # Without this the test target silently falls back to XcodeGen's default of Swift 5,
+        # so the tests are not checked under the strict concurrency the app is built with.
+        SWIFT_VERSION: "6.0"
+        # The test bundle has no handwritten plist; let Xcode synthesize one.
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: CoreVitals
+schemes:
+  CoreVitals:
+    build:
+      targets:
+        CoreVitals: all
+        CoreVitalsAppTests: [test]
+    test:
+      targets: [CoreVitalsAppTests]

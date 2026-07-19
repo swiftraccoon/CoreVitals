@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- With GENERATE_INFOPLIST_FILE: NO, Xcode injects none of these for you. Omit them
+         and the app builds cleanly but cannot be installed: `simctl install` fails with
+         "Missing bundle ID", which takes out every test run and every device run. -->
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleName</key>
+    <string>$(PRODUCT_NAME)</string>
+    <key>CFBundlePackageType</key>
+    <string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+
+    <key>CFBundleDisplayName</key>
+    <string>CoreVitals</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>UILaunchScreen</key>
+    <dict/>
+
+    <!-- Without this, BLE notifications stop the moment the app is backgrounded. -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>bluetooth-central</string>
+    </array>
+
+    <!-- AccessorySetupKit. On iOS 26+, per Apple TN3115, ONLY apps that pair their
+         accessories through AccessorySetupKit are relaunched by Bluetooth state
+         restoration. Without these keys the app is never woken after eviction, and
+         "continuous" quietly becomes "continuous until iOS reclaims the memory".
+         Declaring the two services here also scopes the app to exactly these sensors:
+         it never sees, and never asks to see, any other Bluetooth device. -->
+    <key>NSAccessorySetupKitSupports</key>
+    <array>
+        <string>Bluetooth</string>
+    </array>
+    <key>NSAccessorySetupBluetoothServices</key>
+    <array>
+        <string>180D</string>
+        <!-- The CORE advertises the standard Health Thermometer service; its
+             proprietary service below is only in the GATT database, so the picker
+             descriptor has to match on 1809. -->
+        <string>1809</string>
+        <string>00002100-5B1E-4347-B07C-97B514DAE121</string>
+    </array>
+    <!-- Companion declaration for the company-identifier discovery descriptor:
+         greenTEG's Bluetooth SIG company identifier. -->
+    <key>NSAccessorySetupBluetoothCompanyIdentifiers</key>
+    <array>
+        <string>0BF6</string>
+    </array>
+
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>CoreVitals connects to your Polar H10 and CORE sensors to record heart rate, HRV, and body temperature.</string>
+    <key>NSHealthUpdateUsageDescription</key>
+    <string>CoreVitals writes your heart rate, HRV, and core body temperature to Apple Health.</string>
+    <key>NSHealthShareUsageDescription</key>
+    <string>CoreVitals reads back the samples it has written so it can show you what has been recorded.</string>
+</dict>
+</plist>
